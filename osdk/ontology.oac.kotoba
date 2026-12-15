@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-gin
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.ginmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-gin")
+  (:iri-base "https://itonami.cloud/ns/gin-market-entry-compliance#")
+
+  (class :gin-market-entry-compliance/CompanyRegistration
+    (:extends [:kotoba/Resource])
+    (:implements [:gin-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :gin-market-entry-compliance/entityId)
+    (:required [:gin-market-entry-compliance/entityId :gin-market-entry-compliance/legalName :gin-market-entry-compliance/rccmNumber :gin-market-entry-compliance/registrationDate :gin-market-entry-compliance/isActive :gin-market-entry-compliance/capitalAmount])
+    (:invariant "rccmNumber must be non-empty and match the OHADA RCCM format pattern before isActive can be set to true.")
+    (:meaning "Enforces that every CompanyRegistration must have a valid RCCM number before any downstream procurement or tax linkage is permitted."))
+
+  (class :gin-market-entry-compliance/TaxIdentification
+    (:extends [:kotoba/Resource])
+    (:implements [:gin-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :gin-market-entry-compliance/entityId)
+    (:required [:gin-market-entry-compliance/entityId :gin-market-entry-compliance/nifpNumber :gin-market-entry-compliance/issuingAuthority :gin-market-entry-compliance/issueDate :gin-market-entry-compliance/taxStatus :gin-market-entry-compliance/isCompliant])
+    (:invariant "sanctionRate must satisfy 1.0 <= sanctionRate <= 2.0; any value outside this range must raise a validation error.")
+    (:meaning "Guards the Article 159 pecuniary sanction computation to ensure it stays within the 1%-2% statutory range."))
+
+  (class :gin-market-entry-compliance/ProcurementProcedure
+    (:extends [:kotoba/Resource])
+    (:implements [:gin-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :gin-market-entry-compliance/entityId)
+    (:required [:gin-market-entry-compliance/entityId :gin-market-entry-compliance/procedureType :gin-market-entry-compliance/estimatedValue :gin-market-entry-compliance/publicationDate :gin-market-entry-compliance/status :gin-market-entry-compliance/armpSupervised])
+    (:invariant "A ProcurementProcedure cannot be linked to a CompanyRegistration whose associated TaxIdentification.isCompliant is false.")
+    (:meaning "Ensures that a company cannot participate in procurement procedures without a valid NIFP tax identification."))
+
+  (class :gin-market-entry-compliance/SanctionAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:gin-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :gin-market-entry-compliance/entityId)
+    (:required [:gin-market-entry-compliance/entityId :gin-market-entry-compliance/violationType :gin-market-entry-compliance/sanctionRate :gin-market-entry-compliance/sanctionAmount :gin-market-entry-compliance/assessmentDate :gin-market-entry-compliance/isFinalized])
+    (:invariant "ProcurementProcedure.status cannot be 'awarded' unless a linked DgcmpControl.isApproved is true.")
+    (:meaning "Enforces that no ProcurementProcedure can proceed to award without a passing DGCMP a priori control."))
+
+  (class :gin-market-entry-compliance/InvestmentGuichet
+    (:extends [:kotoba/Resource])
+    (:implements [:gin-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :gin-market-entry-compliance/entityId)
+    (:required [:gin-market-entry-compliance/entityId :gin-market-entry-compliance/sectorCode :gin-market-entry-compliance/investmentAmount :gin-market-entry-compliance/submissionDate :gin-market-entry-compliance/approvalStatus :gin-market-entry-compliance/incentiveEligible])
+    (:invariant "InvestmentGuichet.approvalStatus must be 'approved' before any investmentProcurementEligibility link can be established.")
+    (:meaning "Validates that investment-linked procurement eligibility requires APIP approval before linking to procedures."))
+
+  (class :gin-market-entry-compliance/DgcmpControl
+    (:extends [:kotoba/Resource])
+    (:implements [:gin-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :gin-market-entry-compliance/entityId)
+    (:required [:gin-market-entry-compliance/entityId :gin-market-entry-compliance/reviewType :gin-market-entry-compliance/reviewDate :gin-market-entry-compliance/complianceScore :gin-market-entry-compliance/isApproved :gin-market-entry-compliance/observations])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An a priori control review conducted by the DGCMP (Direction Générale du Contrôle des Marchés Publics) before contract award."))
+
+  (relation :gin-market-entry-compliance/companyTaxRegistration
+    (:from :gin-market-entry-compliance/CompanyRegistration)
+    (:to :gin-market-entry-compliance/TaxIdentification)
+    (:foreign-key :gin-market-entry-compliance/entityId))
+
+  (relation :gin-market-entry-compliance/procurementSanctionAssessment
+    (:from :gin-market-entry-compliance/ProcurementProcedure)
+    (:to :gin-market-entry-compliance/SanctionAssessment)
+    (:foreign-key :gin-market-entry-compliance/entityId))
+
+  (relation :gin-market-entry-compliance/procurementDgcmpControl
+    (:from :gin-market-entry-compliance/ProcurementProcedure)
+    (:to :gin-market-entry-compliance/DgcmpControl)
+    (:foreign-key :gin-market-entry-compliance/entityId))
+
+  (relation :gin-market-entry-compliance/companyInvestmentGuichet
+    (:from :gin-market-entry-compliance/CompanyRegistration)
+    (:to :gin-market-entry-compliance/InvestmentGuichet)
+    (:foreign-key :gin-market-entry-compliance/entityId))
+
+  (relation :gin-market-entry-compliance/investmentProcurementEligibility
+    (:from :gin-market-entry-compliance/InvestmentGuichet)
+    (:to :gin-market-entry-compliance/ProcurementProcedure)
+    (:foreign-key :gin-market-entry-compliance/entityId))
+
+  (action :gin-market-entry-compliance/register-company-rccm
+    (:target :gin-market-entry-compliance/CompanyRegistration)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update a company registration record in the OHADA RCCM registry via the Tribunal de Commerce de Conakry."))
+
+  (action :gin-market-entry-compliance/issue-nifp-tax-id
+    (:target :gin-market-entry-compliance/TaxIdentification)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issue or renew a NIFP (Numéro d'Identification Fiscale Permanent) through the Direction Générale des Impôts."))
+
+  (action :gin-market-entry-compliance/evaluate-article-159-sanction
+    (:target :gin-market-entry-compliance/SanctionAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Compute a pecuniary sanction under Article 159 of the Code des Marchés Publics within the 1%-2% statutory range gate."))
+
+  (action :gin-market-entry-compliance/submit-investment-apiap
+    (:target :gin-market-entry-compliance/InvestmentGuichet)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit an investment registration through the APIP guichet unique for processing and incentive eligibility review."))
+
+  (action :gin-market-entry-compliance/conduct-dgcmp-prior-control
+    (:target :gin-market-entry-compliance/DgcmpControl)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate and record an a priori control review by the DGCMP before contract award."))
+
+)

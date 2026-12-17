@@ -1,6 +1,6 @@
-export { CompanyRegistration } from './objects/CompanyRegistration.js';
-export { DgcmpControl } from './objects/DgcmpControl.js';
-export { InvestmentGuichet } from './objects/InvestmentGuichet.js';
-export { ProcurementProcedure } from './objects/ProcurementProcedure.js';
-export { SanctionAssessment } from './objects/SanctionAssessment.js';
-export { TaxIdentification } from './objects/TaxIdentification.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { Iso3166GinConceptNode } from './objects/Iso3166GinConceptNode.js';
+export { Iso3166GinCrosswalkEdge } from './objects/Iso3166GinCrosswalkEdge.js';
+export { Iso3166GinReceipt } from './objects/Iso3166GinReceipt.js';
+export { Iso3166GinSchemeEntry } from './objects/Iso3166GinSchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';

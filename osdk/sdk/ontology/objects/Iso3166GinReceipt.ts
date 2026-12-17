@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProcurementProcedure } from './ProcurementProcedure.js';
+import type { Iso3166GinSchemeEntry } from './Iso3166GinSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace DgcmpControl {
+export namespace Iso3166GinReceipt {
   export type PropertyKeys =
-    | 'complianceScore'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isApproved'
-    | 'observations'
-    | 'reviewDate'
-    | 'reviewType'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly reviewedProcedure: $SingleLinkAccessor<ProcurementProcedure>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166GinSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComplianceScore'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly complianceScore: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,12 +58,6 @@ export namespace DgcmpControl {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,27 +70,39 @@ export namespace DgcmpControl {
     /**
      *   property status: active
      *
-     *   display name: 'IsApproved'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isApproved: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Observations'
+     *   display name: 'ReceiptId'
      */
-    readonly observations: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ReviewDate'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly reviewDate: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReviewType'
+     *   display name: 'RootCid'
      */
-    readonly reviewType: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace DgcmpControl {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<DgcmpControl, DgcmpControl.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166GinReceipt, Iso3166GinReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DgcmpControl.Props = keyof DgcmpControl.Props,
-  > = $Osdk.Instance<DgcmpControl, OPTIONS, K>;
+    K extends keyof Iso3166GinReceipt.Props = keyof Iso3166GinReceipt.Props,
+  > = $Osdk.Instance<Iso3166GinReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DgcmpControl.Props = keyof DgcmpControl.Props,
+    K extends keyof Iso3166GinReceipt.Props = keyof Iso3166GinReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface DgcmpControl extends $ObjectTypeDefinition {
+export interface Iso3166GinReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'DgcmpControl';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166GinReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: DgcmpControl.ObjectSet;
-    props: DgcmpControl.Props;
-    linksType: DgcmpControl.Links;
-    strictProps: DgcmpControl.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'DgcmpControl';
-    description: 'An a priori control review conducted by the DGCMP (Direction Générale du Contrôle des Marchés Publics) before contract award.';
-    displayName: 'DGCMP A Priori Control';
+    objectSet: Iso3166GinReceipt.ObjectSet;
+    props: Iso3166GinReceipt.Props;
+    linksType: Iso3166GinReceipt.Links;
+    strictProps: Iso3166GinReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166GinReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-GIN.';
+    displayName: 'ISO3166-GIN Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,24 @@ export interface DgcmpControl extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      reviewedProcedure: $ObjectMetadata.Link<ProcurementProcedure, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166GinSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ComplianceScore'
+       *   display name: 'CanonicalTargetId'
        */
-      complianceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,12 +193,6 @@ export interface DgcmpControl extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,27 +205,39 @@ export interface DgcmpControl extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsApproved'
+       *   display name: 'OntologyVerificationState'
        */
-      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Observations'
+       *   display name: 'ReceiptId'
        */
-      observations: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReviewDate'
+       *   display name: 'RepositoryAnchorId'
        */
-      reviewDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReviewType'
+       *   display name: 'RootCid'
        */
-      reviewType: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface DgcmpControl extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.DgcmpControl';
+    rid: 'ri.Iso3166GinReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const DgcmpControl = {
+export const Iso3166GinReceipt = {
   type: 'object',
-  apiName: 'DgcmpControl',
+  apiName: 'Iso3166GinReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.DgcmpControl',
+    rid: 'ri.Iso3166GinReceipt',
   },
-} satisfies DgcmpControl & { internalDoNotUseMetadata: { rid: string } } as DgcmpControl;
+} satisfies Iso3166GinReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166GinReceipt;

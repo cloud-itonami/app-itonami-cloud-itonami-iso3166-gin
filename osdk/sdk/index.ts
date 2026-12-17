@@ -1,22 +1,16 @@
-export {
-  conductDgcmpPriorControl,
-  evaluateArticle159Sanction,
-  issueNifpTaxId,
-  registerCompanyRccm,
-  submitInvestmentApiap,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  CompanyRegistration,
-  DgcmpControl,
-  InvestmentGuichet,
-  ProcurementProcedure,
-  SanctionAssessment,
-  TaxIdentification,
+  RepositoryAnchor,
+  Iso3166GinConceptNode,
+  Iso3166GinCrosswalkEdge,
+  Iso3166GinReceipt,
+  Iso3166GinSchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

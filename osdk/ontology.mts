@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,291 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objCompanyRegistration = defineObject({
-  apiName: "CompanyRegistration",
-  displayName: "OHADA Company Registration",
-  pluralDisplayName: "OHADA Company Registrations",
-  description: "A business entity registered with the Tribunal de Commerce de Conakry under the OHADA RCCM (Registre du Commerce et du Crédit Mobilier).",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objIso3166GinSchemeEntry = defineObject({
+  apiName: "Iso3166GinSchemeEntry",
+  displayName: "ISO3166-GIN Scheme Entry",
+  pluralDisplayName: "ISO3166-GIN Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISO3166-GIN).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    legalName: str(),
-    rccmNumber: str(),
-    registrationDate: ts(),
-    isActive: bool(),
-    capitalAmount: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objTaxIdentification = defineObject({
-  apiName: "TaxIdentification",
-  displayName: "Tax Identification Record",
-  pluralDisplayName: "Tax Identification Records",
-  description: "A NIFP (Numéro d'Identification Fiscale Permanent) tax registration issued by the Direction Générale des Impôts (DGI).",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIso3166GinConceptNode = defineObject({
+  apiName: "Iso3166GinConceptNode",
+  displayName: "ISO3166-GIN Concept Node",
+  pluralDisplayName: "ISO3166-GIN Concept Nodes",
+  description: "Deterministic classification node implementing oac.KuniChiikiBunrui.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    nifpNumber: str(),
-    issuingAuthority: str(),
-    issueDate: ts(),
-    taxStatus: str(),
-    isCompliant: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objProcurementProcedure = defineObject({
-  apiName: "ProcurementProcedure",
-  displayName: "Public Procurement Procedure",
-  pluralDisplayName: "Public Procurement Procedures",
-  description: "A public procurement procedure governed by the Code des Marchés Publics (décret 17 December 2019) and supervised by ARMP.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIso3166GinCrosswalkEdge = defineObject({
+  apiName: "Iso3166GinCrosswalkEdge",
+  displayName: "ISO3166-GIN Crosswalk Edge",
+  pluralDisplayName: "ISO3166-GIN Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ISO3166-GIN concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    procedureType: str(),
-    estimatedValue: dbl(),
-    publicationDate: ts(),
-    status: str(),
-    armpSupervised: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSanctionAssessment = defineObject({
-  apiName: "SanctionAssessment",
-  displayName: "ARMP Pecuniary Sanction Assessment",
-  pluralDisplayName: "ARMP Pecuniary Sanction Assessments",
-  description: "An assessment of pecuniary sanctions under Article 159 of the Code des Marchés Publics (1%-2% statutory range gate).",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIso3166GinReceipt = defineObject({
+  apiName: "Iso3166GinReceipt",
+  displayName: "ISO3166-GIN Yataverse Receipt",
+  pluralDisplayName: "ISO3166-GIN Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ISO3166-GIN.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    violationType: str(),
-    sanctionRate: dbl(),
-    sanctionAmount: dbl(),
-    assessmentDate: ts(),
-    isFinalized: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objInvestmentGuichet = defineObject({
-  apiName: "InvestmentGuichet",
-  displayName: "Investment Guichet Unique Record",
-  pluralDisplayName: "Investment Guichet Unique Records",
-  description: "An investment registration processed through the APIP (Agence de Promotion des Investissements Privés) guichet unique.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    sectorCode: str(),
-    investmentAmount: dbl(),
-    submissionDate: ts(),
-    approvalStatus: str(),
-    incentiveEligible: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDgcmpControl = defineObject({
-  apiName: "DgcmpControl",
-  displayName: "DGCMP A Priori Control",
-  pluralDisplayName: "DGCMP A Priori Controls",
-  description: "An a priori control review conducted by the DGCMP (Direction Générale du Contrôle des Marchés Publics) before contract award.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    reviewType: str(),
-    reviewDate: ts(),
-    complianceScore: dbl(),
-    isApproved: bool(),
-    observations: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkCompanyTaxRegistration = defineLink({
-  apiName: "companyTaxRegistration",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objCompanyRegistration,
+    object: objIso3166GinSchemeEntry,
     metadata: {
-      apiName: "taxRecords",
-      displayName: "taxRecords",
-      pluralDisplayName: "taxRecords",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objTaxIdentification,
+    object: objIso3166GinConceptNode,
     metadata: {
-      apiName: "registeredCompany",
-      displayName: "registeredCompany",
-      pluralDisplayName: "registeredCompany",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkProcurementSanctionAssessment = defineLink({
-  apiName: "procurementSanctionAssessment",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objProcurementProcedure,
+    object: objIso3166GinConceptNode,
     metadata: {
-      apiName: "sanctionAssessments",
-      displayName: "sanctionAssessments",
-      pluralDisplayName: "sanctionAssessments",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSanctionAssessment,
+    object: objIso3166GinCrosswalkEdge,
     metadata: {
-      apiName: "sourceProcedure",
-      displayName: "sourceProcedure",
-      pluralDisplayName: "sourceProcedure",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkProcurementDgcmpControl = defineLink({
-  apiName: "procurementDgcmpControl",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objProcurementProcedure,
+    object: objIso3166GinSchemeEntry,
     metadata: {
-      apiName: "controlReviews",
-      displayName: "controlReviews",
-      pluralDisplayName: "controlReviews",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDgcmpControl,
+    object: objIso3166GinReceipt,
     metadata: {
-      apiName: "reviewedProcedure",
-      displayName: "reviewedProcedure",
-      pluralDisplayName: "reviewedProcedure",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkCompanyInvestmentGuichet = defineLink({
-  apiName: "companyInvestmentGuichet",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "iso3166GinToRepositoryAnchor",
   one: {
-    object: objCompanyRegistration,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "investmentRecords",
-      displayName: "investmentRecords",
-      pluralDisplayName: "investmentRecords",
+      apiName: "iso3166GinGovernedRecords",
+      displayName: "iso3166GinGovernedRecords",
+      pluralDisplayName: "iso3166GinGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objInvestmentGuichet,
+    object: objIso3166GinSchemeEntry,
     metadata: {
-      apiName: "investingCompany",
-      displayName: "investingCompany",
-      pluralDisplayName: "investingCompany",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkInvestmentProcurementEligibility = defineLink({
-  apiName: "investmentProcurementEligibility",
+export const linkToCanonicalParent = defineLink({
+  apiName: "iso3166GinToCanonicalParent",
   one: {
-    object: objInvestmentGuichet,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "eligibleProcedures",
-      displayName: "eligibleProcedures",
-      pluralDisplayName: "eligibleProcedures",
+      apiName: "iso3166GinSchemeItems",
+      displayName: "iso3166GinSchemeItems",
+      pluralDisplayName: "iso3166GinSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objProcurementProcedure,
+    object: objIso3166GinSchemeEntry,
     metadata: {
-      apiName: "qualifyingInvestment",
-      displayName: "qualifyingInvestment",
-      pluralDisplayName: "qualifyingInvestment",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterCompanyRccm = defineCreateObjectAction({
-  objectType: objCompanyRegistration,
-  apiName: "register-company-rccm",
-  displayName: "Register Company (RCCM)",
-  description: "Create or update a company registration record in the OHADA RCCM registry via the Tribunal de Commerce de Conakry.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objIso3166GinSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ISO3166-GIN scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    legalName: reqStr(),
-    rccmNumber: reqStr(),
-    registrationDate: reqTs(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -322,17 +363,17 @@ export const actionRegisterCompanyRccm = defineCreateObjectAction({
   },
 });
 
-export const actionIssueNifpTaxId = defineCreateObjectAction({
-  objectType: objTaxIdentification,
-  apiName: "issue-nifp-tax-id",
-  displayName: "Issue NIFP Tax Identification",
-  description: "Issue or renew a NIFP (Numéro d'Identification Fiscale Permanent) through the Direction Générale des Impôts.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objIso3166GinConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ISO3166-GIN concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    nifpNumber: reqStr(),
-    issuingAuthority: reqStr(),
-    issueDate: reqTs(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -341,55 +382,17 @@ export const actionIssueNifpTaxId = defineCreateObjectAction({
   },
 });
 
-export const actionEvaluateArticle159Sanction = defineCreateObjectAction({
-  objectType: objSanctionAssessment,
-  apiName: "evaluate-article-159-sanction",
-  displayName: "Evaluate Article 159 Sanction",
-  description: "Compute a pecuniary sanction under Article 159 of the Code des Marchés Publics within the 1%-2% statutory range gate.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objIso3166GinCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ISO3166-GIN.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    violationType: reqStr(),
-    sanctionRate: reqDbl(),
-    sanctionAmount: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionSubmitInvestmentApiap = defineCreateObjectAction({
-  objectType: objInvestmentGuichet,
-  apiName: "submit-investment-apiap",
-  displayName: "Submit Investment to APIP",
-  description: "Submit an investment registration through the APIP guichet unique for processing and incentive eligibility review.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    sectorCode: reqStr(),
-    investmentAmount: reqDbl(),
-    submissionDate: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionConductDgcmpPriorControl = defineCreateObjectAction({
-  objectType: objDgcmpControl,
-  apiName: "conduct-dgcmp-prior-control",
-  displayName: "Conduct DGCMP A Priori Control",
-  description: "Initiate and record an a priori control review by the DGCMP before contract award.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    reviewType: reqStr(),
-    reviewDate: reqTs(),
-    complianceScore: reqDbl(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
